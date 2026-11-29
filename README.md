@@ -94,7 +94,21 @@ Se `VITE_API_URL` não for definida, o padrão é `http://localhost:8000/api`. O
 
 ## Telas
 
-Prints de uma conta de demonstração, com dados de exemplo.
+Prints de contas de demonstração, com dados de exemplo. Os nomes e números de CNH são fictícios.
+
+### Frota
+
+| Painel da frota | Agenda de veículos |
+|---|---|
+| ![Painel da frota, com alertas e uso de cada veículo](docs/frota/painel.jpg) | ![Agenda de reservas dos veículos](docs/frota/agenda.jpg) |
+| **Veículos da frota** | **Motoristas e centros de custo** |
+| ![Veículos da frota](docs/frota/veiculos.jpg) | ![Motoristas e centros de custo](docs/frota/motoristas.jpg) |
+| **Início** | |
+| ![Início da frota](docs/frota/inicio.jpg) | |
+
+Ainda faltam prints de ocorrências e relatórios. Os prints acima são de uma frota recém-criada, então a agenda e o uso aparecem vazios.
+
+### Oficina
 
 | Dashboard | Ordens de serviço |
 |---|---|
