@@ -3,8 +3,15 @@ import { estaLogado, limparSessao } from "../utils/authStorage";
 import { gravarAvisoDeSessaoExpirada } from "../utils/avisoDeSessao";
 import { ErroDeUsuario } from "../utils/erros";
 
+// Origem da API. VITE_API_URL tem prioridade. Sem ela, o build de produção usa a API
+// publicada e o desenvolvimento usa a API local. Assim o build de produção não depende
+// de um .env.production na máquina de quem gera o build.
+const API_PADRAO = import.meta.env.PROD
+  ? "https://api.mycar.joaokirst.com.br/api"
+  : "http://localhost:8000/api";
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:8000/api",
+  baseURL: import.meta.env.VITE_API_URL ?? API_PADRAO,
   // A sessão vai no cookie HttpOnly: o navegador envia em cada chamada à API.
   withCredentials: true,
   headers: {
