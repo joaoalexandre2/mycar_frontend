@@ -26,6 +26,9 @@ jobs:
       - name: Dependências
         run: npm ci
 
+      - name: Vulnerabilidades nas dependências
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Lint
         run: npm run lint
 
