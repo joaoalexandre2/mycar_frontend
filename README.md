@@ -4,6 +4,14 @@ Interface em React e TypeScript para o [MyCar API](https://github.com/joaoalexan
 
 O backend e a documentação da API estão no repositório [joaoalexandre2/mycar](https://github.com/joaoalexandre2/mycar).
 
+## Demonstração
+
+Um passeio pela área de frota: início, veículos, agenda, motoristas, painel, ocorrências e relatórios.
+
+![Demonstração da área de frota do MyCar](docs/demo-frota.gif)
+
+A gravação foi feita com o sistema rodando localmente, com uma empresa fictícia ("Transportes Exemplo") criada só para isso. Nomes, placas e números de CNH são inventados.
+
 ## Tecnologias
 
 - React 19 com TypeScript
@@ -100,13 +108,13 @@ Prints de contas de demonstração, com dados de exemplo. Os nomes e números de
 
 | Painel da frota | Agenda de veículos |
 |---|---|
-| ![Painel da frota, com alertas e uso de cada veículo](docs/frota/painel.jpg) | ![Agenda de reservas dos veículos](docs/frota/agenda.jpg) |
+| ![Painel da frota, com alertas e uso de cada veículo](docs/frota/painel.png) | ![Agenda com usos concluídos, em andamento e agendados](docs/frota/agenda.png) |
+| **Ocorrências** | **Relatórios** |
+| ![Ocorrências registradas, com tipo, status e prejuízo estimado](docs/frota/ocorrencias.png) | ![Relatório de utilização dos veículos](docs/frota/relatorios.png) |
 | **Veículos da frota** | **Motoristas e centros de custo** |
-| ![Veículos da frota](docs/frota/veiculos.jpg) | ![Motoristas e centros de custo](docs/frota/motoristas.jpg) |
+| ![Veículos da frota](docs/frota/veiculos.png) | ![Motoristas, com alerta de CNH perto de vencer](docs/frota/motoristas.png) |
 | **Início** | |
-| ![Início da frota](docs/frota/inicio.jpg) | |
-
-Ainda faltam prints de ocorrências e relatórios. Os prints acima são de uma frota recém-criada, então a agenda e o uso aparecem vazios.
+| ![Início da frota, com consumo médio e gastos do mês](docs/frota/inicio.png) | |
 
 ### Oficina
 
