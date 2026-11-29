@@ -67,13 +67,12 @@ npm ci
 npm run dev
 ```
 
-Para apontar para outra API, crie um arquivo `.env` na raiz:
+A URL da API não precisa de configuração. Sem `VITE_API_URL`:
 
-```env
-VITE_API_URL=http://localhost:8000/api
-```
+- em desenvolvimento (`npm run dev`), o padrão é `http://localhost:8000/api`;
+- no build de produção (`npm run build`), o padrão é `https://api.mycar.joaokirst.com.br/api`.
 
-Se `VITE_API_URL` não for definida, o padrão é `http://localhost:8000/api`. O repositório também versiona `.env` e `.env.production`, que só têm essa variável.
+Para apontar para outra API, copie o [`.env.example`](.env.example) para `.env` (ou `.env.production`) e preencha `VITE_API_URL`. Esses arquivos ficam fora do Git; só o `.env.example` é versionado.
 
 ## Scripts
 
@@ -120,7 +119,6 @@ e2e/              # testes de ponta a ponta
 
 ## Problemas conhecidos
 
-- **Arquivos de ambiente versionados:** `.env` e `.env.production` estão no repositório. Hoje só têm `VITE_API_URL`, sem segredos. Remover do Git exige antes confirmar como o deploy lê o `.env.production`.
 - **Documentação antiga:** o README anterior descrevia autenticação por token no corpo da resposta e só as telas de oficina. Esta versão reflete o código atual.
 
 ## Backend
