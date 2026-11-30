@@ -9,6 +9,10 @@ import '@fontsource/figtree/latin-600.css'
 import '@fontsource/figtree/latin-700.css'
 import { aplicarAparenciaSalva, estiloDoPerfil } from './utils/preferencias'
 import { apagarTokenAntigo, estaLogado, obterUsuarioLogado } from './utils/authStorage'
+import { iniciarMonitoramento } from './utils/monitoramento'
+
+// Rastreio de erros: só liga com VITE_SENTRY_DSN no build.
+void iniciarMonitoramento()
 
 // Versões antigas guardavam o token no aparelho; ele sai daqui, já que a sessão agora é o cookie.
 apagarTokenAntigo()
