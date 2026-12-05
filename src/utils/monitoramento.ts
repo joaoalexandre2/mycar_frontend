@@ -1,4 +1,29 @@
 type Sentry = Pick<typeof import("@sentry/react"), "init">;
+type SentryCaptura = Pick<typeof import("@sentry/react"), "captureException">;
+
+/**
+ * Envia ao Sentry um erro que o app tratou (e que por isso não chega aos
+ * capturadores globais), como o de uma tela que caiu no ErroDeTela.
+ * Sem VITE_SENTRY_DSN, não faz nada. Nunca lança.
+ */
+export async function reportarErro(
+  erro: unknown,
+  dsn: string | undefined = import.meta.env.VITE_SENTRY_DSN,
+  carregar: () => Promise<SentryCaptura> = () => import("@sentry/react"),
+): Promise<boolean> {
+  if (!dsn) {
+    return false;
+  }
+
+  try {
+    const sentry = await carregar();
+    sentry.captureException(erro);
+
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Rastreio de erros (Sentry). Só liga quando o build tem VITE_SENTRY_DSN; sem

@@ -3,6 +3,7 @@ import {
   BrowserRouter,
   Route,
   Routes,
+  useLocation,
 } from "react-router-dom";
 
 import { AuthProvider } from "./contexts/AuthContext";
@@ -57,6 +58,7 @@ export function AppLayout() {
   const [menuAberto, setMenuAberto] = useState(false);
   const { usuario } = useAuth();
   const telaGrande = useTelaGrande();
+  const { pathname } = useLocation();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -90,7 +92,7 @@ export function AppLayout() {
           tabIndex={-1}
           className="flex-1 outline-none"
         >
-          <ErroDeTela>
+          <ErroDeTela chave={pathname}>
             <Suspense fallback={<CarregandoTela />}>
               {ehConta(perfilDe(usuario)) ? <RotasConta /> : <RotasOficina />}
             </Suspense>
