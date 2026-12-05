@@ -1,7 +1,14 @@
 import { Component, type ReactNode } from "react";
+import { reportarErro } from "../../utils/monitoramento";
 
 interface Props {
   children: ReactNode;
+  /**
+   * Quando muda (por exemplo, o endereço da tela), a falha anterior é
+   * esquecida e o conteúdo volta a ser mostrado: navegar pelo menu sai da
+   * mensagem de erro sem recarregar a página.
+   */
+  chave?: string;
 }
 
 interface Estado {
@@ -9,15 +16,27 @@ interface Estado {
 }
 
 /**
- * Pega a falha ao baixar o pacote de uma tela. Acontece, por exemplo, quando
- * uma versão nova foi publicada e a aba aberta ainda aponta para arquivos que
- * não existem mais: recarregar a página resolve.
+ * Pega qualquer erro ao abrir ou desenhar uma tela, para o app não virar uma
+ * página em branco. O caso mais comum é a falha ao baixar o pacote de uma tela
+ * (uma versão nova foi publicada e a aba aberta aponta para arquivos que não
+ * existem mais): recarregar resolve. O erro vai para o Sentry, quando ligado.
  */
 export class ErroDeTela extends Component<Props, Estado> {
   state: Estado = { falhou: false };
 
   static getDerivedStateFromError(): Estado {
     return { falhou: true };
+  }
+
+  componentDidCatch(erro: unknown) {
+    // O React considera este erro tratado: sem isto ele não chegaria ao Sentry.
+    void reportarErro(erro);
+  }
+
+  componentDidUpdate(anteriores: Props) {
+    if (this.state.falhou && anteriores.chave !== this.props.chave) {
+      this.setState({ falhou: false });
+    }
   }
 
   render() {
