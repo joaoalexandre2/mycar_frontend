@@ -1,5 +1,6 @@
 import api from "./api";
 import { horarioLocal } from "./frota";
+import type { CorpoDaApi, QueryDaApi } from "../types/api";
 import type {
   FiltroDeOcorrencias,
   FotoDeOcorrencia,
@@ -66,7 +67,8 @@ export function mapearOcorrencia(o: OcorrenciaApi): Ocorrencia {
   };
 }
 
-function corpo(p: OcorrenciaPayload) {
+// Tipado pelo contrato: um campo que o backend não aceita não compila.
+function corpo(p: OcorrenciaPayload): CorpoDaApi<"Ocorrencia"> {
   return {
     veiculo_conta_id: p.veiculoId,
     tipo: p.tipo,
@@ -81,13 +83,15 @@ function corpo(p: OcorrenciaPayload) {
 
 export const ocorrenciasService = {
   async listar(pagina = 1, filtro: FiltroDeOcorrencias = {}) {
+    // Filtros tipados pelo contrato; "page" é da paginação do Laravel, fora do contrato.
+    const filtros: QueryDaApi<"/conta/ocorrencias"> = {
+      tipo: filtro.tipo || undefined,
+      status: filtro.status || undefined,
+      veiculo_id: filtro.veiculoId || undefined,
+    };
+
     const { data } = await api.get<RespostaApi>("/conta/ocorrencias", {
-      params: {
-        page: pagina,
-        tipo: filtro.tipo || undefined,
-        status: filtro.status || undefined,
-        veiculo_id: filtro.veiculoId || undefined,
-      },
+      params: { page: pagina, ...filtros },
     });
 
     const resumo: ResumoDeOcorrencias = {
