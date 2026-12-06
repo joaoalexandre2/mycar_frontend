@@ -53,3 +53,65 @@ describe("ErroDeTela", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Carregando...");
   });
 });
+
+vi.mock("../../utils/monitoramento", () => ({
+  reportarErro: vi.fn().mockResolvedValue(true),
+}));
+
+describe("ErroDeTela com erro de desenho da tela", () => {
+  function Explode(): never {
+    throw new Error("quebrou ao desenhar");
+  }
+
+  it("pega o erro, mostra o aviso e manda para o monitoramento", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { reportarErro } = await import("../../utils/monitoramento");
+
+    render(
+      <ErroDeTela>
+        <Explode />
+      </ErroDeTela>,
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível abrir esta tela.");
+    expect(reportarErro).toHaveBeenCalledWith(expect.objectContaining({ message: "quebrou ao desenhar" }));
+  });
+
+  it("ao trocar de tela, sai do aviso e mostra a tela nova", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const { rerender } = render(
+      <ErroDeTela chave="/frota/veiculos">
+        <Explode />
+      </ErroDeTela>,
+    );
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+
+    rerender(
+      <ErroDeTela chave="/frota/reservas">
+        <p>Reservas</p>
+      </ErroDeTela>,
+    );
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByText("Reservas")).toBeInTheDocument();
+  });
+
+  it("na mesma tela, o aviso continua", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const { rerender } = render(
+      <ErroDeTela chave="/frota/veiculos">
+        <Explode />
+      </ErroDeTela>,
+    );
+
+    rerender(
+      <ErroDeTela chave="/frota/veiculos">
+        <p>Veículos</p>
+      </ErroDeTela>,
+    );
+
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+});
