@@ -32,6 +32,16 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # src/types/api.gen.ts precisa bater com a cópia do contrato em openapi/.
+      # Para trazer um contrato novo do backend: npm run api:baixar && npm run api:tipos.
+      - name: Tipos da API em dia
+        run: |
+          npm run api:tipos
+          if ! git diff --exit-code --stat src/types/api.gen.ts; then
+            echo "::error::src/types/api.gen.ts desatualizado. Rode 'npm run api:tipos' e commite o arquivo."
+            exit 1
+          fi
+
       - name: Testes
         run: npm test
 
