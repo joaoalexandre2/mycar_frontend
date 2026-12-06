@@ -1,0 +1,116 @@
+name: Deploy
+
+# Roda depois que o CI da main passa. Também pode ser disparado à mão (Actions > Deploy > Run workflow).
+# Gera o build, confere que ele aponta para a API de produção, envia ao VPS e troca a versão
+# publicada com volta automática (scripts/publicar-no-servidor.sh).
+#
+# Secrets (Settings > Secrets and variables > Actions), os mesmos nomes do repositório do backend:
+#   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY
+# Variável opcional (aba Variables): VITE_SENTRY_DSN
+# Sem os secrets, o workflow avisa e não publica nada.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-producao
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy em produção
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      - name: Confere os secrets
+        id: secrets
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          if [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_USER" ] || [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::warning::Deploy não configurado: cadastre DEPLOY_HOST, DEPLOY_USER e DEPLOY_SSH_KEY. Nada foi publicado."
+            echo "configurado=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configurado=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.configurado == 'true'
+        with:
+          # O commit que o CI aprovou (no disparo manual, a main atual).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Node
+        if: steps.secrets.outputs.configurado == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build de produção
+        if: steps.secrets.outputs.configurado == 'true'
+        env:
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Confere o build
+        if: steps.secrets.outputs.configurado == 'true'
+        id: build
+        run: |
+          bundle="$(grep -o 'assets/index-[^"]*\.js' dist/index.html | head -1 | sed 's|assets/||')"
+          if [ -z "$bundle" ]; then
+            echo "::error::Não achei o bundle principal em dist/index.html."
+            exit 1
+          fi
+          # Um build sem a URL de produção manda as telas para localhost: não publica.
+          if ! grep -rqF "https://api.mycar.joaokirst.com.br/api" dist/assets/; then
+            echo "::error::O build não aponta para https://api.mycar.joaokirst.com.br/api."
+            exit 1
+          fi
+          if grep -rqF "localhost:8000" dist/assets/; then
+            echo "::error::O build ainda cita localhost:8000."
+            exit 1
+          fi
+          tar -czf frontend.tgz -C dist .
+          echo "bundle=$bundle" >> "$GITHUB_OUTPUT"
+          echo "Bundle: $bundle"
+
+      - name: Chave SSH
+        if: steps.secrets.outputs.configurado == 'true'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          # O secret pode ser a chave em texto ou em base64 (uma linha só, que não se corrompe ao colar).
+          if printf '%s' "$DEPLOY_SSH_KEY" | grep -q 'BEGIN'; then
+            printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          else
+            printf '%s' "$DEPLOY_SSH_KEY" | tr -d '[:space:]' | base64 -d > ~/.ssh/deploy_key
+          fi
+          chmod 600 ~/.ssh/deploy_key
+          if ! ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null; then
+            echo "::error::DEPLOY_SSH_KEY inválida: cole a chave privada inteira, com as linhas BEGIN e END."
+            exit 1
+          fi
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+      - name: Publica no servidor
+        if: steps.secrets.outputs.configurado == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          BUNDLE: ${{ steps.build.outputs.bundle }}
+        run: |
+          pacote="/tmp/mycar-frontend-${GITHUB_SHA::7}.tgz"
+          scp -i ~/.ssh/deploy_key frontend.tgz "$DEPLOY_USER@$DEPLOY_HOST:$pacote"
+          scp -i ~/.ssh/deploy_key scripts/publicar-no-servidor.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/publicar-no-servidor.sh"
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" "bash /tmp/publicar-no-servidor.sh '$pacote' '$BUNDLE'"
