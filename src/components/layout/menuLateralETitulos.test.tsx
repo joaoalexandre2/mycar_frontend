@@ -131,6 +131,7 @@ describe("títulos do Header na frota", () => {
     "/frota/ocorrencias",
     "/frota/refrigeracao",
     "/frota/implementos",
+    "/frota/pneus",
     "/frota/cadastros",
     "/frota/configuracoes",
     "/frota/painel",

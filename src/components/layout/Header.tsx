@@ -30,6 +30,7 @@ import { useEffect, useState } from "react";
     "/agenda": { titulo: "Agenda", subtitulo: "Agenda de veículos: quem vai usar cada veículo e quando." },
     "/frota/ocorrencias": { titulo: "Ocorrências", subtitulo: "Acidentes, avarias e problemas, com as fotos antes e depois do reparo." },
     "/frota/refrigeracao": { titulo: "Refrigeração", subtitulo: "Equipamentos de frio, planos e vencimentos da manutenção preventiva." },
+    "/frota/pneus": { titulo: "Pneus", subtitulo: "Onde cada pneu está, como está o sulco e o histórico de montagens e recapagens." },
     "/frota/implementos": { titulo: "Implementos", subtitulo: "Baús, carrocerias e semirreboques presos a cada caminhão." },
     "/frota/cadastros": { titulo: "Motoristas e centros", subtitulo: "Motoristas e centros de custo: quem dirige a frota e a que área cada gasto pertence." },
     "/frota/configuracoes": { titulo: "Gestão da frota", subtitulo: "Motivos de troca, grupos de usuários, papéis e histórico de acessos." },
