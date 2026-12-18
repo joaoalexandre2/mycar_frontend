@@ -13,10 +13,12 @@ interface FipeModelosApi {
 
 /**
  * Qual tabela da FIPE consultar. Carro é o padrão do servidor: só moto e
- * caminhão levam o tipo na consulta.
+ * caminhão levam o tipo na consulta (o utilitário está na tabela de carros).
  */
 function opcoes(tipo: TipoVeiculo) {
-  return tipo === "carro" ? undefined : { params: { tipo: tipoDaFipe(tipo) } };
+  const tabela = tipoDaFipe(tipo);
+
+  return tabela === "carros" ? undefined : { params: { tipo: tabela } };
 }
 
 export const fipeService = {

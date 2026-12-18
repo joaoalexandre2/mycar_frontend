@@ -5,8 +5,8 @@ export interface ClienteResumo {
   telefone?: string;
 }
 
-/** Carro, moto ou caminhão: define a tabela da FIPE e o que o app estima. */
-export type TipoVeiculo = "carro" | "moto" | "caminhao";
+/** Carro, moto, caminhão ou utilitário (furgão, van leve): define a tabela da FIPE e o que o app estima. */
+export type TipoVeiculo = "carro" | "moto" | "caminhao" | "utilitario";
 
 export interface Veiculo {
   id: number;
