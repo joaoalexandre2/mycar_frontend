@@ -100,3 +100,53 @@ describe("Relatórios da frota", () => {
     conferirHierarquiaDaPagina(container, "Relatórios");
   });
 });
+
+describe("Relatório de custo por viagem", () => {
+  const viagens: RelatorioGerado = {
+    tipo: "viagens",
+    titulo: "Custo por viagem",
+    colunas: [
+      { chave: "origem", rotulo: "Origem", formato: "texto" },
+      { chave: "destino", rotulo: "Destino", formato: "texto" },
+      { chave: "km_rodados", rotulo: "Km rodados", formato: "inteiro" },
+      { chave: "despesas", rotulo: "Despesas da viagem", formato: "moeda" },
+    ],
+    linhas: [
+      { origem: "Matriz", destino: "Campinas", km_rodados: 1200, despesas: 85.5 },
+      { origem: null, destino: null, km_rodados: 300, despesas: 0 },
+    ],
+    totalLinhas: 2,
+  };
+
+  it("mostra origem e destino, com traço quando faltam, e o total de km e despesas", async () => {
+    prepararServicos();
+    vi.spyOn(relatoriosService, "catalogo").mockResolvedValue([
+      { tipo: "viagens", nome: "Custo por viagem", descricao: "Viagens concluídas." },
+    ]);
+    vi.spyOn(relatoriosService, "mostrar").mockResolvedValue(viagens);
+
+    renderizar();
+    await userEvent.selectOptions(await screen.findByLabelText("Escolher relatório"), "viagens");
+
+    expect(await screen.findByText("Campinas")).toBeInTheDocument();
+    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/1\.500 km/)).toBeInTheDocument();
+    // Na célula da viagem e no total do período.
+    expect(screen.getAllByText("R$ 85,50")).toHaveLength(2);
+    expect(screen.getByText(/Só entram despesas lançadas com a viagem/)).toBeInTheDocument();
+  });
+
+  it("sem viagens no período não mostra total", async () => {
+    prepararServicos();
+    vi.spyOn(relatoriosService, "catalogo").mockResolvedValue([
+      { tipo: "viagens", nome: "Custo por viagem", descricao: "Viagens concluídas." },
+    ]);
+    vi.spyOn(relatoriosService, "mostrar").mockResolvedValue({ ...viagens, linhas: [], totalLinhas: 0 });
+
+    renderizar();
+    await userEvent.selectOptions(await screen.findByLabelText("Escolher relatório"), "viagens");
+
+    expect(await screen.findByText("Nenhum registro com esse filtro.")).toBeInTheDocument();
+    expect(screen.queryByText(/Total do período/)).not.toBeInTheDocument();
+  });
+});

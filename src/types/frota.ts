@@ -129,6 +129,9 @@ export interface UsoVeiculo {
   inicioPrevisto: string;
   fimPrevisto: string;
   finalidade: string | null;
+  /** De onde sai e para onde vai (texto livre). */
+  origemLocal: string | null;
+  destinoLocal: string | null;
   status: StatusUso;
   kmSaida: number | null;
   kmChegada: number | null;
@@ -160,6 +163,8 @@ export interface UsoPayload {
   inicio_previsto: string;
   fim_previsto: string;
   finalidade?: string | null;
+  origem_local?: string | null;
+  destino_local?: string | null;
   observacoes?: string | null;
 }
 

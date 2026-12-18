@@ -369,6 +369,14 @@ export function UsoDetalheModal({
             <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Finalidade</dt>
             <dd className="mt-0.5 text-gray-800">{uso.finalidade ?? "—"}</dd>
           </div>
+          {(uso.origemLocal || uso.destinoLocal) && (
+            <div className="sm:col-span-2">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Trajeto</dt>
+              <dd className="mt-0.5 text-gray-800">
+                {uso.origemLocal ?? "—"} <span aria-label="para">→</span> {uso.destinoLocal ?? "—"}
+              </dd>
+            </div>
+          )}
           {uso.observacoes && (
             <div className="sm:col-span-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Observações</dt>

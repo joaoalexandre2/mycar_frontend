@@ -45,6 +45,8 @@ export function UsoFormModal({
   );
   const [fim, setFim] = useState(uso?.fimPrevisto ?? (diaInicial ? `${diaInicial}T18:00` : hojeAs(18)));
   const [finalidade, setFinalidade] = useState(uso?.finalidade ?? "");
+  const [origemLocal, setOrigemLocal] = useState(uso?.origemLocal ?? "");
+  const [destinoLocal, setDestinoLocal] = useState(uso?.destinoLocal ?? "");
   const [observacoes, setObservacoes] = useState(uso?.observacoes ?? "");
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
@@ -87,6 +89,8 @@ export function UsoFormModal({
       inicio_previsto: inicio,
       fim_previsto: fim,
       finalidade: finalidade.trim() || null,
+      origem_local: origemLocal.trim() || null,
+      destino_local: destinoLocal.trim() || null,
       observacoes: observacoes.trim() || null,
     };
 
@@ -264,6 +268,37 @@ export function UsoFormModal({
             placeholder="Ex.: visita a clientes, entrega em Campinas"
             className={classeDoCampo}
           />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="uso-origem" className={classeDoRotulo}>
+              Origem
+            </label>
+            <input
+              id="uso-origem"
+              type="text"
+              value={origemLocal}
+              maxLength={160}
+              onChange={(e) => setOrigemLocal(e.target.value)}
+              placeholder="Ex.: Matriz, Porto Alegre"
+              className={classeDoCampo}
+            />
+          </div>
+          <div>
+            <label htmlFor="uso-destino" className={classeDoRotulo}>
+              Destino
+            </label>
+            <input
+              id="uso-destino"
+              type="text"
+              value={destinoLocal}
+              maxLength={160}
+              onChange={(e) => setDestinoLocal(e.target.value)}
+              placeholder="Ex.: Cliente em Campinas"
+              className={classeDoCampo}
+            />
+          </div>
         </div>
 
         <div>
