@@ -316,6 +316,8 @@ describe("UsoFormModal", () => {
     await userEvent.selectOptions(screen.getByLabelText("Veículo"), "2");
     await userEvent.selectOptions(screen.getByLabelText("Motorista"), "2");
     await userEvent.type(screen.getByLabelText("Finalidade"), "Entrega em Campinas");
+    await userEvent.type(screen.getByLabelText("Origem"), "Matriz");
+    await userEvent.type(screen.getByLabelText("Destino"), "Campinas");
     await userEvent.click(screen.getByRole("button", { name: "Reservar" }));
 
     await waitFor(() =>
@@ -326,6 +328,8 @@ describe("UsoFormModal", () => {
         inicio_previsto: "2026-11-10T08:00",
         fim_previsto: "2026-11-10T18:00",
         finalidade: "Entrega em Campinas",
+        origem_local: "Matriz",
+        destino_local: "Campinas",
         observacoes: null,
       }),
     );

@@ -138,6 +138,8 @@ function corpoDaDespesa(p: DespesaAvulsaPayload) {
     valor: p.valor,
     descricao: p.descricao,
     comprovante: p.comprovante,
+    // Só vai quando há viagem: o servidor então usa o veículo dela e a despesa entra no custo por viagem.
+    ...(p.usoId ? { uso_veiculo_id: p.usoId } : {}),
   };
 }
 

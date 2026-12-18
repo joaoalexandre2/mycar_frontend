@@ -104,4 +104,6 @@ export interface DespesaAvulsaPayload {
   valor: number;
   descricao: string | null;
   comprovante: string | null;
+  /** Viagem (uso) a que a despesa pertence. Omitido, a despesa não muda de viagem. */
+  usoId?: number | null;
 }

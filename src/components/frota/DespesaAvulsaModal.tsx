@@ -1,14 +1,15 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Receipt } from "lucide-react";
 import { Alert } from "../ui/Alert";
 import { Modal } from "../ui/Modal";
 import { despesasAvulsasService } from "../../services/financeiro";
+import { usosService } from "../../services/frota";
 import { mensagemErro } from "../../services/api";
-import { dataISOLocal } from "../../utils/formatters";
+import { dataISOLocal, formatarData } from "../../utils/formatters";
 import { lerValorEmReais, valorEmReaisParaCampo } from "../../utils/numero";
 import { CampoEmReais } from "./CampoEmReais";
 import type { CategoriaDeDespesa, DespesaAvulsa, DespesaAvulsaPayload } from "../../types/financeiro";
-import type { Motorista } from "../../types/frota";
+import type { Motorista, UsoVeiculo } from "../../types/frota";
 import type { VeiculoConta } from "../../types/conta";
 import { classeDoCampo, classeDoRotulo } from "../ui/Campo";
 
@@ -34,9 +35,37 @@ export function DespesaAvulsaModal({ despesa, categorias, veiculos, motoristas, 
   const [erroValor, setErroValor] = useState<string | null>(null);
   const [descricao, setDescricao] = useState(despesa?.descricao ?? "");
   const [comprovante, setComprovante] = useState(despesa?.comprovante ?? "");
+  const [usoId, setUsoId] = useState("");
+  const [viagens, setViagens] = useState<UsoVeiculo[]>([]);
+  const [viagensIndisponiveis, setViagensIndisponiveis] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
 
+  // A viagem só se escolhe ao lançar a despesa: a API não devolve a viagem de uma despesa já gravada,
+  // então na edição o campo não aparece (e a ligação que existir continua como está).
+  useEffect(() => {
+    if (despesa) return;
+
+    let ativo = true;
+    const ate = new Date();
+    const de = new Date();
+    de.setDate(de.getDate() - 60);
+
+    usosService
+      .listar({ de: dataISOLocal(de), ate: dataISOLocal(ate) })
+      .then((usos) => {
+        if (ativo) setViagens(usos.filter((u) => u.status === "em_uso" || u.status === "concluido").reverse());
+      })
+      .catch(() => {
+        if (ativo) setViagensIndisponiveis(true);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [despesa]);
+
+  const viagemEscolhida = viagens.find((u) => String(u.id) === usoId);
   const categoriasAtivas = categorias.filter((c) => c.ativo || c.id === despesa?.categoria?.id);
 
   async function salvar(evento: FormEvent) {
@@ -73,6 +102,7 @@ export function DespesaAvulsaModal({ despesa, categorias, veiculos, motoristas, 
       valor: valorNumero,
       descricao: descricao.trim() || null,
       comprovante: comprovante.trim() || null,
+      ...(usoId ? { usoId: Number(usoId) } : {}),
     };
 
     try {
@@ -130,7 +160,13 @@ export function DespesaAvulsaModal({ despesa, categorias, veiculos, motoristas, 
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label htmlFor="despesa-veiculo" className={classeDoRotulo}>Veículo (opcional)</label>
-            <select id="despesa-veiculo" value={veiculoId} onChange={(e) => setVeiculoId(e.target.value)} className={classeDoCampo}>
+            <select
+              id="despesa-veiculo"
+              value={viagemEscolhida ? String(viagemEscolhida.veiculoId) : veiculoId}
+              disabled={!!viagemEscolhida}
+              onChange={(e) => setVeiculoId(e.target.value)}
+              className={classeDoCampo}
+            >
               <option value="">Sem veículo</option>
               {veiculos.map((v) => (
                 <option key={v.id} value={v.id}>{v.placa} · {v.marca} {v.modelo}</option>
@@ -147,6 +183,24 @@ export function DespesaAvulsaModal({ despesa, categorias, veiculos, motoristas, 
             </select>
           </div>
         </div>
+
+        {!despesa && (viagens.length > 0 || viagensIndisponiveis) && (
+          <div>
+            <label htmlFor="despesa-viagem" className={classeDoRotulo}>Viagem (opcional)</label>
+            <select id="despesa-viagem" value={usoId} onChange={(e) => setUsoId(e.target.value)} className={classeDoCampo} disabled={viagensIndisponiveis}>
+              <option value="">{viagensIndisponiveis ? "Não foi possível carregar as viagens" : "Sem viagem"}</option>
+              {viagens.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {formatarData(u.saidaEm ?? u.inicioPrevisto)} · {u.veiculo?.placa ?? "veículo"}
+                  {u.origemLocal || u.destinoLocal ? ` · ${u.origemLocal ?? "—"} → ${u.destinoLocal ?? "—"}` : u.motorista ? ` · ${u.motorista}` : ""}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-gray-500">
+              {viagemEscolhida ? "A despesa fica no veículo da viagem e entra no relatório Custo por viagem." : "Pedágio, estacionamento e outros gastos da viagem entram no relatório Custo por viagem."}
+            </p>
+          </div>
+        )}
 
         <div>
           <label htmlFor="despesa-centro" className={classeDoRotulo}>Centro de custo (opcional)</label>

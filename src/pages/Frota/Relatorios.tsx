@@ -31,6 +31,11 @@ function celula(coluna: ColunaDeRelatorio, valor: CelulaDeRelatorio): string {
   }
 }
 
+/** Soma de uma coluna numérica; célula vazia não conta. */
+function somar(relatorio: RelatorioGerado, chave: string): number {
+  return relatorio.linhas.reduce((total, linha) => total + (Number(linha[chave]) || 0), 0);
+}
+
 /** Relatórios gerenciais da frota, com filtros, tela para conferir e CSV para o Excel. */
 export function Relatorios() {
   const [catalogo, setCatalogo] = useState<CatalogoDeRelatorio[]>([]);
@@ -169,6 +174,13 @@ export function Relatorios() {
             <h2 className={TITULO_DE_SECAO}>{relatorio.titulo}</h2>
             <span className="text-xs text-gray-500">{relatorio.totalLinhas} registro(s)</span>
           </div>
+          {tipo === "viagens" && relatorio.linhas.length > 0 && (
+            <p className="px-5 pt-2 text-xs text-gray-600">
+              Total do período: <span className="font-semibold text-gray-900">{somar(relatorio, "km_rodados").toLocaleString("pt-BR")} km</span> e{" "}
+              <span className="font-semibold text-gray-900">{formatarMoeda(somar(relatorio, "despesas"))}</span> em despesas das viagens.
+              Só entram despesas lançadas com a viagem escolhida (Financeiro, Nova despesa).
+            </p>
+          )}
           {/* No celular cada linha vira um cartão: a primeira coluna do relatório é o
               título e as demais aparecem rotuladas, na ordem que o servidor manda. */}
           <table className="tabela-cartoes mt-3 w-full text-left text-sm">

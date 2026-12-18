@@ -35,6 +35,14 @@ describe("horarioLocal", () => {
 });
 
 describe("mapearUso e mapearMotorista", () => {
+  it("traz a origem e o destino da viagem, ou nulo quando o servidor não manda", () => {
+    expect(mapearUso({ ...usoApi, origem_local: "Matriz", destino_local: "Cliente em Campinas" })).toMatchObject({
+      origemLocal: "Matriz",
+      destinoLocal: "Cliente em Campinas",
+    });
+    expect(mapearUso(usoApi)).toMatchObject({ origemLocal: null, destinoLocal: null });
+  });
+
   it("guarda os alertas de conflito que a devolução atrasada devolve", () => {
     const uso = mapearUso({
       ...usoApi,

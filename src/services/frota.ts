@@ -243,6 +243,8 @@ export interface UsoApi {
   inicio_previsto: string;
   fim_previsto: string;
   finalidade: string | null;
+  origem_local?: string | null;
+  destino_local?: string | null;
   status: StatusUso;
   km_saida: number | null;
   km_chegada: number | null;
@@ -291,6 +293,8 @@ export function mapearUso(item: UsoApi): UsoVeiculo {
     inicioPrevisto: horarioLocal(item.inicio_previsto) ?? item.inicio_previsto,
     fimPrevisto: horarioLocal(item.fim_previsto) ?? item.fim_previsto,
     finalidade: item.finalidade ?? null,
+    origemLocal: item.origem_local ?? null,
+    destinoLocal: item.destino_local ?? null,
     status: item.status,
     kmSaida: item.km_saida ?? null,
     kmChegada: item.km_chegada ?? null,
