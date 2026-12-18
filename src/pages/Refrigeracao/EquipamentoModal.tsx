@@ -47,6 +47,7 @@ export function EquipamentoModal({ equipamento, modelos, veiculos, onSalvo, onCl
   const [garantiaAte, setGarantiaAte] = useState(dataISO(equipamento?.garantiaAte));
   const [fornecedor, setFornecedor] = useState(equipamento?.fornecedor ?? "");
   const [horimetro, setHorimetro] = useState(numeroParaCampo(equipamento?.horimetro));
+  const [horimetroZerado, setHorimetroZerado] = useState(false);
   const [refrigerante, setRefrigerante] = useState(equipamento?.refrigerante ?? "");
   const [btu, setBtu] = useState(numeroParaCampo(equipamento?.capacidadeBtu));
   const [tensao, setTensao] = useState(numeroParaCampo(equipamento?.tensaoV));
@@ -83,6 +84,7 @@ export function EquipamentoModal({ equipamento, modelos, veiculos, onSalvo, onCl
       fornecedor: textoOuNulo(fornecedor),
       garantiaAte: garantiaAte || null,
       horimetro: lidoHorimetro.valor,
+      ...(equipamento && horimetroZerado ? { horimetroZerado: true } : {}),
       refrigerante: textoOuNulo(refrigerante),
       capacidadeBtu: lidoBtu.valor,
       tensaoV: lidoTensao.valor,
@@ -179,6 +181,18 @@ export function EquipamentoModal({ equipamento, modelos, veiculos, onSalvo, onCl
             {(a) => <CampoDeTexto {...a} maxLength={120} value={fornecedor} onChange={(e) => setFornecedor(e.target.value)} />}
           </Campo>
         </div>
+
+        {equipamento && (
+          <label className="flex items-center gap-2 text-xs text-gray-700">
+            <input
+              type="checkbox"
+              checked={horimetroZerado}
+              onChange={(e) => setHorimetroZerado(e.target.checked)}
+              className="h-4 w-4 rounded border-gray-300"
+            />
+            Horímetro zerado (troca do motor ou do horímetro): aceita um valor menor que o atual
+          </label>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-3">
           <Campo id="eq-aquisicao" rotulo="Data de aquisição">
