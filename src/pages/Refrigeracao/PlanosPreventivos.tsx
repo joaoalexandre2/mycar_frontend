@@ -63,7 +63,10 @@ export function PlanosPreventivos({ gerencia, modelos }: { gerencia: boolean; mo
           <tbody className="divide-y divide-gray-100">
             {planos.map((p) => (
               <tr key={p.id}>
-                <td data-label="Plano" className="px-5 py-2 font-medium text-gray-900">{p.nome}</td>
+                <td data-label="Plano" className="px-5 py-2 font-medium text-gray-900">
+                  {p.nome}
+                  {p.descricao && <span className="block text-xs font-normal text-gray-500">{p.descricao}</span>}
+                </td>
                 <td data-label="Vale para" className="px-3 py-2">{p.modelo ?? "Todos os modelos"}</td>
                 <td data-label="A cada" className="px-3 py-2">{descreverIntervalo(p)}</td>
                 <td data-label="Avisa com" className="px-3 py-2">

@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { CalendarClock } from "lucide-react";
 import { Modal } from "../../components/ui/Modal";
-import { Campo, CampoDeTexto, CampoSelect } from "../../components/ui/Campo";
+import { AreaDeTexto, Campo, CampoDeTexto, CampoSelect } from "../../components/ui/Campo";
 import { RodapeDeFormulario } from "../../components/ui/RodapeDeFormulario";
 import { useEnvio } from "../../hooks/useEnvio";
 import { useErrosDeCampo } from "../../hooks/useErrosDeCampo";
 import { mensagemErro } from "../../services/api";
 import { refrigeracaoService } from "../../services/refrigeracao";
 import type { ModeloDeRefrigeracao, PlanoPreventivo } from "../../types/refrigeracao";
-import { lerInteiroOpcional, numeroParaCampo } from "./leitura";
+import { lerInteiroOpcional, numeroParaCampo, textoOuNulo } from "./leitura";
 
 interface Props {
   /** `null` cadastra um plano novo. */
@@ -26,6 +26,7 @@ export function PlanoModal({ plano, modelos, onSalvo, onClose }: Props) {
   const { erros, mostrar, limpar } = useErrosDeCampo();
   const [erro, setErro] = useState<string | null>(null);
   const [nome, setNome] = useState(plano?.nome ?? "");
+  const [descricao, setDescricao] = useState(plano?.descricao ?? "");
   const [modeloId, setModeloId] = useState(numeroParaCampo(plano?.modeloId));
   const [dias, setDias] = useState(numeroParaCampo(plano?.intervaloDias));
   const [horas, setHoras] = useState(numeroParaCampo(plano?.intervaloHoras));
@@ -68,6 +69,7 @@ export function PlanoModal({ plano, modelos, onSalvo, onClose }: Props) {
       try {
         const payload = {
           nome: nome.trim(),
+          descricao: textoOuNulo(descricao),
           modeloId: modeloId ? Number(modeloId) : null,
           intervaloDias: lidoDias.valor || null,
           intervaloHoras: lidoHoras.valor || null,
@@ -102,6 +104,10 @@ export function PlanoModal({ plano, modelos, onSalvo, onClose }: Props) {
           {(a) => (
             <CampoDeTexto {...a} maxLength={80} value={nome} onChange={(e) => { setNome(e.target.value); limpar("pl-nome"); }} />
           )}
+        </Campo>
+
+        <Campo id="pl-descricao" rotulo="O que a revisão inclui" ajuda="Ex.: filtros, correias, óleo do motor, fluido.">
+          {(a) => <AreaDeTexto {...a} rows={2} maxLength={2000} value={descricao} onChange={(e) => setDescricao(e.target.value)} />}
         </Campo>
 
         <Campo id="pl-modelo" rotulo="Vale para" ajuda="Todos os modelos, ou só um deles.">
