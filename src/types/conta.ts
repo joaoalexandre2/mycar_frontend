@@ -61,6 +61,32 @@ export interface VeiculoConta {
   kmConhecidaOrigem?: OrigemKmConhecida | null;
   /** Centro de custo padrão do veículo (frota). */
   centroCustoId: number | null;
+  /** Motorista atual (frota), definido na ficha do veículo. */
+  motoristaId?: number | null;
+  motorista?: string | null;
+}
+
+/** Item que acompanha o veículo da frota (cartão de abastecimento, manual, CRLV, gás, filtros). */
+export interface ItemDoInventario {
+  id: number;
+  nome: string;
+  quantidade: number;
+  unidade: string | null;
+}
+
+export interface ItemDoInventarioPayload {
+  nome: string;
+  quantidade: number;
+  unidade: string | null;
+}
+
+/** Ficha do veículo da frota, como a planilha de controle de cada caminhão. */
+export interface FichaDoVeiculo {
+  veiculoId: number;
+  motoristaId: number | null;
+  motorista: string | null;
+  manualRevisoes: string | null;
+  inventario: ItemDoInventario[];
 }
 
 /** De onde veio a km conhecida: hodômetro do veículo, abastecimento ou serviço. */

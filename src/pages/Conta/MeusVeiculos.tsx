@@ -17,6 +17,7 @@ import { SegurosModal } from "./SegurosModal";
 import { DocumentosModal } from "./DocumentosModal";
 import { DespesasModal } from "../../components/layout/DespesasModal";
 import { FotosModal } from "./FotosModal";
+import { FichaDoVeiculoModal } from "./FichaDoVeiculoModal";
 import { contaService } from "../../services/conta";
 import { centrosCustoService } from "../../services/frota";
 import { CorrigirKmModal } from "../../components/frota/CorrigirKmModal";
@@ -78,6 +79,7 @@ export function MeusVeiculos() {
   const [documentando, setDocumentando] = useState<VeiculoConta | null>(null);
   const [gastando, setGastando] = useState<VeiculoConta | null>(null);
   const [fotografando, setFotografando] = useState<VeiculoConta | null>(null);
+  const [vendoFicha, setVendoFicha] = useState<VeiculoConta | null>(null);
 
   // Só volta para a página 1 quando o texto buscado de fato mudou: sem isto, o
   // timer disparado logo depois de abrir a tela jogava a pessoa de volta para
@@ -337,6 +339,7 @@ export function MeusVeiculos() {
                   remover: () => void remover(veiculo),
                   corrigirKm: ehFrota && ehAdministradorOuGestor(usuario) ? () => setCorrigindoKm(veiculo) : undefined,
                   qrCode: ehFrota && ehAdministradorOuGestor(usuario) ? () => setQrDe(veiculo) : undefined,
+                  ficha: ehFrota && ehAdministradorOuGestor(usuario) ? () => setVendoFicha(veiculo) : undefined,
                 }}
               />
             ))}
@@ -409,6 +412,15 @@ export function MeusVeiculos() {
       )}
 
       {qrDe && <QrVeiculoModal veiculo={qrDe} onClose={() => setQrDe(null)} />}
+
+      {vendoFicha && (
+        <FichaDoVeiculoModal
+          veiculo={vendoFicha}
+          nome={nomeDoVeiculo(vendoFicha)}
+          onClose={() => setVendoFicha(null)}
+          onMotoristaAlterado={recarregar}
+        />
+      )}
 
       {corrigindoKm && (
         <CorrigirKmModal

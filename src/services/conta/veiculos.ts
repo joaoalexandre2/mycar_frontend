@@ -51,6 +51,8 @@ interface VeiculoContaApi {
   /** Aditivo no backend: ausente num backend antigo, null sem km nenhuma. */
   km_conhecida?: { km: number; origem: string; em: string | null } | null;
   centro_custo_id?: number | null;
+  motorista_id?: number | null;
+  motorista?: { id: number; nome: string } | null;
 }
 
 const ORIGENS_KM: readonly OrigemKmConhecida[] = ["hodometro", "abastecimento", "servico"];
@@ -170,6 +172,8 @@ export function mapearVeiculoConta(item: VeiculoContaApi): VeiculoConta {
     kmAtualizadoEm: item.km_atualizado_em ? dataISO(item.km_atualizado_em) : null,
     ...kmConhecidaDe(item),
     centroCustoId: item.centro_custo_id ?? null,
+    motoristaId: item.motorista_id ?? null,
+    motorista: item.motorista?.nome ?? null,
   };
 }
 
