@@ -31,6 +31,8 @@ export interface VeiculoDoEquipamento {
 export interface EquipamentoResumo {
   id: number;
   identificacao: string | null;
+  /** Quem opera o equipamento hoje. */
+  motorista: string | null;
   numeroSerie: string | null;
   fabricante: string | null;
   modelo: string | null;
@@ -50,6 +52,67 @@ export interface Transferencia {
   por: string | null;
 }
 
+/** Uma revisão (preventiva) já feita. */
+export interface Revisao {
+  id: number;
+  planoId: number;
+  plano: string | null;
+  realizadoEm: string | null;
+  horimetro: number | null;
+  oficina: string | null;
+  custo: number | null;
+  observacoes: string | null;
+}
+
+export type SituacaoDaCorretiva = "feito" | "pendente";
+
+export const SITUACOES_DA_CORRETIVA: Record<SituacaoDaCorretiva, string> = {
+  feito: "Feito",
+  pendente: "Pendente",
+};
+
+/** Conserto fora do plano de preventiva. */
+export interface Corretiva {
+  id: number;
+  descricao: string;
+  situacao: SituacaoDaCorretiva;
+  realizadoEm: string | null;
+  horimetro: number | null;
+  oficina: string | null;
+  custo: number | null;
+}
+
+export interface CorretivaPayload {
+  descricao: string;
+  situacao: SituacaoDaCorretiva;
+  realizadoEm: string | null;
+  horimetro: number | null;
+  oficina: string | null;
+  custo: number | null;
+}
+
+/** Item de reposição que acompanha o equipamento (jogo de correias, óleo, fluido). */
+export interface ItemDeEstoque {
+  id: number;
+  nome: string;
+  unidade: string | null;
+  quantidade: number;
+}
+
+export interface ItemDeEstoquePayload {
+  nome: string;
+  unidade: string | null;
+  quantidade: number;
+}
+
+export interface RevisaoPayload {
+  realizadoEm: string | null;
+  horimetro: number | null;
+  oficina: string | null;
+  custo: number | null;
+  observacoes: string | null;
+}
+
 export interface EquipamentoDetalhe extends EquipamentoResumo {
   modeloId: number | null;
   veiculoContaId: number | null;
@@ -63,6 +126,9 @@ export interface EquipamentoDetalhe extends EquipamentoResumo {
   tensaoV: number | null;
   observacoes: string | null;
   transferencias: Transferencia[];
+  revisoes: Revisao[];
+  corretivas: Corretiva[];
+  estoque: ItemDeEstoque[];
 }
 
 /** O que o formulário envia. Campo vazio vai como `null`. */
@@ -71,6 +137,7 @@ export interface EquipamentoPayload {
   /** Só no cadastro: depois, o veículo muda pela transferência, que fica no histórico. */
   veiculoContaId?: number | null;
   identificacao: string | null;
+  motorista: string | null;
   numeroSerie: string | null;
   anoFabricacao: number | null;
   dataAquisicao: string | null;
@@ -97,6 +164,8 @@ export interface TransferenciaPayload {
 export interface PlanoPreventivo {
   id: number;
   nome: string;
+  /** O que a revisão inclui. */
+  descricao: string | null;
   modeloId: number | null;
   modelo: string | null;
   intervaloDias: number | null;
@@ -108,6 +177,7 @@ export interface PlanoPreventivo {
 
 export interface PlanoPayload {
   nome: string;
+  descricao: string | null;
   modeloId: number | null;
   intervaloDias: number | null;
   intervaloHoras: number | null;

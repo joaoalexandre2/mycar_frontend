@@ -36,6 +36,7 @@ export function EquipamentoModal({ equipamento, modelos, veiculos, onSalvo, onCl
   const [erro, setErro] = useState<string | null>(null);
 
   const [identificacao, setIdentificacao] = useState(equipamento?.identificacao ?? "");
+  const [motorista, setMotorista] = useState(equipamento?.motorista ?? "");
   const [numeroSerie, setNumeroSerie] = useState(equipamento?.numeroSerie ?? "");
   const [modeloId, setModeloId] = useState(numeroParaCampo(equipamento?.modeloId));
   const [veiculoId, setVeiculoId] = useState("");
@@ -74,6 +75,7 @@ export function EquipamentoModal({ equipamento, modelos, veiculos, onSalvo, onCl
     const payload: EquipamentoPayload = {
       modeloId: modeloId ? Number(modeloId) : null,
       identificacao: textoOuNulo(identificacao),
+      motorista: textoOuNulo(motorista),
       numeroSerie: textoOuNulo(numeroSerie),
       anoFabricacao: lidoAno.valor,
       dataAquisicao: dataAquisicao || null,
@@ -119,6 +121,9 @@ export function EquipamentoModal({ equipamento, modelos, veiculos, onSalvo, onCl
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo id="eq-identificacao" rotulo="Identificação" ajuda="Como a equipe chama: “Frio 03”.">
             {(a) => <CampoDeTexto {...a} maxLength={40} value={identificacao} onChange={(e) => setIdentificacao(e.target.value)} />}
+          </Campo>
+          <Campo id="eq-motorista" rotulo="Motorista atual" ajuda="Quem opera o equipamento hoje.">
+            {(a) => <CampoDeTexto {...a} maxLength={80} value={motorista} onChange={(e) => setMotorista(e.target.value)} />}
           </Campo>
           <Campo id="eq-serie" rotulo="Número de série">
             {(a) => <CampoDeTexto {...a} maxLength={60} value={numeroSerie} onChange={(e) => setNumeroSerie(e.target.value)} />}

@@ -49,6 +49,7 @@ describe("PlanoModal", () => {
 
     expect(refrigeracaoService.criarPlano).toHaveBeenCalledWith({
       nome: "Revisão 1000 h",
+      descricao: null,
       modeloId: null,
       intervaloDias: null,
       intervaloHoras: 1000,

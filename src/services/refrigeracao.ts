@@ -2,8 +2,14 @@ import api from "./api";
 import type {
   EquipamentoDetalhe,
   EquipamentoPayload,
+  Corretiva,
+  CorretivaPayload,
   EquipamentoResumo,
   ExecucaoPayload,
+  ItemDeEstoque,
+  ItemDeEstoquePayload,
+  Revisao,
+  RevisaoPayload,
   Fabricante,
   LinhaDePreventiva,
   ModeloDeRefrigeracao,
@@ -25,6 +31,7 @@ interface ModeloApi {
 interface EquipamentoResumoApi {
   id: number;
   identificacao: string | null;
+  motorista: string | null;
   numero_serie: string | null;
   fabricante: string | null;
   modelo: string | null;
@@ -44,6 +51,34 @@ interface TransferenciaApi {
   por: string | null;
 }
 
+interface RevisaoApi {
+  id: number;
+  plano_id: number;
+  plano: string | null;
+  realizado_em: string | null;
+  horimetro: number | null;
+  oficina: string | null;
+  custo: number | null;
+  observacoes: string | null;
+}
+
+interface CorretivaApi {
+  id: number;
+  descricao: string;
+  situacao: Corretiva["situacao"];
+  realizado_em: string | null;
+  horimetro: number | null;
+  oficina: string | null;
+  custo: number | null;
+}
+
+interface ItemDeEstoqueApi {
+  id: number;
+  nome: string;
+  unidade: string | null;
+  quantidade: number;
+}
+
 interface EquipamentoDetalheApi extends EquipamentoResumoApi {
   modelo_id: number | null;
   veiculo_conta_id: number | null;
@@ -57,11 +92,15 @@ interface EquipamentoDetalheApi extends EquipamentoResumoApi {
   tensao_v: number | null;
   observacoes: string | null;
   transferencias: TransferenciaApi[];
+  revisoes?: RevisaoApi[];
+  corretivas?: CorretivaApi[];
+  estoque?: ItemDeEstoqueApi[];
 }
 
 interface PlanoApi {
   id: number;
   nome: string;
+  descricao?: string | null;
   modelo_id: number | null;
   modelo: string | null;
   intervalo_dias: number | null;
@@ -92,6 +131,7 @@ export function mapearEquipamentoResumo(e: EquipamentoResumoApi): EquipamentoRes
   return {
     id: e.id,
     identificacao: e.identificacao,
+    motorista: e.motorista ?? null,
     numeroSerie: e.numero_serie,
     fabricante: e.fabricante,
     modelo: e.modelo,
@@ -114,6 +154,35 @@ function mapearTransferencia(t: TransferenciaApi): Transferencia {
   };
 }
 
+export function mapearRevisao(r: RevisaoApi): Revisao {
+  return {
+    id: r.id,
+    planoId: r.plano_id,
+    plano: r.plano,
+    realizadoEm: r.realizado_em,
+    horimetro: r.horimetro,
+    oficina: r.oficina,
+    custo: r.custo,
+    observacoes: r.observacoes,
+  };
+}
+
+export function mapearCorretiva(c: CorretivaApi): Corretiva {
+  return {
+    id: c.id,
+    descricao: c.descricao,
+    situacao: c.situacao,
+    realizadoEm: c.realizado_em,
+    horimetro: c.horimetro,
+    oficina: c.oficina,
+    custo: c.custo,
+  };
+}
+
+export function mapearItemDeEstoque(i: ItemDeEstoqueApi): ItemDeEstoque {
+  return { id: i.id, nome: i.nome, unidade: i.unidade, quantidade: Number(i.quantidade) };
+}
+
 export function mapearEquipamentoDetalhe(e: EquipamentoDetalheApi): EquipamentoDetalhe {
   return {
     ...mapearEquipamentoResumo(e),
@@ -129,6 +198,9 @@ export function mapearEquipamentoDetalhe(e: EquipamentoDetalheApi): EquipamentoD
     tensaoV: e.tensao_v,
     observacoes: e.observacoes,
     transferencias: e.transferencias.map(mapearTransferencia),
+    revisoes: (e.revisoes ?? []).map(mapearRevisao),
+    corretivas: (e.corretivas ?? []).map(mapearCorretiva),
+    estoque: (e.estoque ?? []).map(mapearItemDeEstoque),
   };
 }
 
@@ -136,6 +208,7 @@ export function mapearPlano(p: PlanoApi): PlanoPreventivo {
   return {
     id: p.id,
     nome: p.nome,
+    descricao: p.descricao ?? null,
     modeloId: p.modelo_id,
     modelo: p.modelo,
     intervaloDias: p.intervalo_dias,
@@ -166,6 +239,7 @@ function corpoDoEquipamento(p: EquipamentoPayload) {
     modelo_id: p.modeloId,
     ...(p.veiculoContaId !== undefined ? { veiculo_conta_id: p.veiculoContaId } : {}),
     identificacao: p.identificacao,
+    motorista: p.motorista,
     numero_serie: p.numeroSerie,
     ano_fabricacao: p.anoFabricacao,
     data_aquisicao: p.dataAquisicao,
@@ -184,6 +258,7 @@ function corpoDoEquipamento(p: EquipamentoPayload) {
 function corpoDoPlano(p: PlanoPayload) {
   return {
     nome: p.nome,
+    descricao: p.descricao,
     modelo_id: p.modeloId,
     intervalo_dias: p.intervaloDias,
     intervalo_horas: p.intervaloHoras,
@@ -306,4 +381,50 @@ export const refrigeracaoService = {
 
     return mapearLinhaDePreventiva(data);
   },
+
+  /** Corrige uma revisão já registrada (data, horímetro, oficina, custo, observações). */
+  async atualizarRevisao(equipamentoId: number, revisaoId: number, payload: RevisaoPayload): Promise<void> {
+    await api.put(`/conta/refrigeracao/equipamentos/${equipamentoId}/execucoes/${revisaoId}`, {
+      realizado_em: payload.realizadoEm,
+      horimetro: payload.horimetro,
+      oficina: payload.oficina,
+      custo: payload.custo,
+      observacoes: payload.observacoes,
+    });
+  },
+
+  async criarCorretiva(equipamentoId: number, payload: CorretivaPayload): Promise<Corretiva> {
+    const { data } = await api.post<CorretivaApi>(`/conta/refrigeracao/equipamentos/${equipamentoId}/corretivas`, corpoDaCorretiva(payload));
+
+    return mapearCorretiva(data);
+  },
+
+  async atualizarCorretiva(equipamentoId: number, id: number, payload: CorretivaPayload): Promise<Corretiva> {
+    const { data } = await api.put<CorretivaApi>(`/conta/refrigeracao/equipamentos/${equipamentoId}/corretivas/${id}`, corpoDaCorretiva(payload));
+
+    return mapearCorretiva(data);
+  },
+
+  async criarItemDeEstoque(equipamentoId: number, payload: ItemDeEstoquePayload): Promise<ItemDeEstoque> {
+    const { data } = await api.post<ItemDeEstoqueApi>(`/conta/refrigeracao/equipamentos/${equipamentoId}/estoque`, payload);
+
+    return mapearItemDeEstoque(data);
+  },
+
+  async atualizarItemDeEstoque(equipamentoId: number, id: number, payload: ItemDeEstoquePayload): Promise<ItemDeEstoque> {
+    const { data } = await api.put<ItemDeEstoqueApi>(`/conta/refrigeracao/equipamentos/${equipamentoId}/estoque/${id}`, payload);
+
+    return mapearItemDeEstoque(data);
+  },
 };
+
+function corpoDaCorretiva(p: CorretivaPayload) {
+  return {
+    descricao: p.descricao,
+    situacao: p.situacao,
+    realizado_em: p.realizadoEm,
+    horimetro: p.horimetro,
+    oficina: p.oficina,
+    custo: p.custo,
+  };
+}

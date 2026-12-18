@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRightLeft, Pencil, Plus } from "lucide-react";
+import { ArrowRightLeft, ClipboardList, Pencil, Plus } from "lucide-react";
 import { Alert } from "../../components/ui/Alert";
 import { Carregando } from "../../components/ui/Carregando";
 import { classeDoCampoEmLinha } from "../../components/ui/Campo";
@@ -19,6 +19,7 @@ import {
 } from "../../types/refrigeracao";
 import type { VeiculoConta } from "../../types/conta";
 import { EquipamentoModal } from "./EquipamentoModal";
+import { FichaDoEquipamentoModal } from "./FichaDoEquipamentoModal";
 import { TransferirModal } from "./TransferirModal";
 
 const TOM_DA_SITUACAO: Record<SituacaoDoEquipamento, StatusChipTone> = {
@@ -40,6 +41,7 @@ export function ListaDeEquipamentos({ gerencia, modelos }: { gerencia: boolean; 
   const [editando, setEditando] = useState<EquipamentoDetalhe | null>(null);
   const [novo, setNovo] = useState(false);
   const [transferindo, setTransferindo] = useState<EquipamentoResumo | null>(null);
+  const [vendoFicha, setVendoFicha] = useState<EquipamentoResumo | null>(null);
 
   const { carregando, erro, recarregar } = useCarregarLista(`equipamentos:${situacao}`, async (ativo) => {
     const dados = await refrigeracaoService.listarEquipamentos({ situacao: situacao || undefined });
@@ -138,6 +140,7 @@ export function ListaDeEquipamentos({ gerencia, modelos }: { gerencia: boolean; 
                     <td data-label="Equipamento" className="px-5 py-2 font-medium text-gray-900">
                       {nome}
                       {e.numeroSerie && e.identificacao && <span className="block text-xs font-normal text-gray-500">Série {e.numeroSerie}</span>}
+                      {e.motorista && <span className="block text-xs font-normal text-gray-500">Motorista {e.motorista}</span>}
                     </td>
                     <td data-label="Modelo" className="px-3 py-2">
                       {e.modelo ? `${e.fabricante ? `${e.fabricante} · ` : ""}${e.modelo}` : "—"}
@@ -148,6 +151,14 @@ export function ListaDeEquipamentos({ gerencia, modelos }: { gerencia: boolean; 
                     <td data-label="Veículo" className="px-3 py-2">{e.veiculo?.nome ?? "Estoque"}</td>
                     <td data-label="Horímetro" className="px-3 py-2 text-right">{e.horimetro !== null ? `${e.horimetro} h` : "—"}</td>
                     <td className="px-5 py-2 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setVendoFicha(e)}
+                        aria-label={`Ver a ficha do equipamento ${nome}`}
+                        className="mr-1 inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 max-md:h-11 max-md:w-11"
+                      >
+                        <ClipboardList size={14} aria-hidden="true" />
+                      </button>
                       {gerencia && (
                         <>
                           <button
@@ -201,6 +212,8 @@ export function ListaDeEquipamentos({ gerencia, modelos }: { gerencia: boolean; 
           }}
         />
       )}
+
+      {vendoFicha && <FichaDoEquipamentoModal equipamento={vendoFicha} gerencia={gerencia} onClose={() => setVendoFicha(null)} />}
 
       {transferindo && (
         <TransferirModal equipamento={transferindo} veiculos={veiculos} onTransferido={aoSalvar} onClose={() => setTransferindo(null)} />
