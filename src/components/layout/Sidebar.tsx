@@ -19,6 +19,8 @@ import {
     TriangleAlert,
     FileText,
     ClipboardCheck,
+    Container,
+    Snowflake,
     LogOut,
     X,
   } from "lucide-react";
@@ -181,6 +183,24 @@ import {
                     to="/frota/ocorrencias"
                     icon={<TriangleAlert size={19} />}
                     label="Ocorrências"
+                    aoNavegar={aoFechar}
+                  />
+                )}
+
+                {perfil === "frota" && (
+                  <SidebarItem
+                    to="/frota/refrigeracao"
+                    icon={<Snowflake size={19} />}
+                    label="Refrigeração"
+                    aoNavegar={aoFechar}
+                  />
+                )}
+
+                {perfil === "frota" && (
+                  <SidebarItem
+                    to="/frota/implementos"
+                    icon={<Container size={19} />}
+                    label="Implementos"
                     aoNavegar={aoFechar}
                   />
                 )}

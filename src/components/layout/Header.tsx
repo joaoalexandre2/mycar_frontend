@@ -29,6 +29,8 @@ import { useEffect, useState } from "react";
     "/veiculos": { titulo: "Meus veículos", subtitulo: "Valor, IPVA e licenciamento estimados." },
     "/agenda": { titulo: "Agenda", subtitulo: "Agenda de veículos: quem vai usar cada veículo e quando." },
     "/frota/ocorrencias": { titulo: "Ocorrências", subtitulo: "Acidentes, avarias e problemas, com as fotos antes e depois do reparo." },
+    "/frota/refrigeracao": { titulo: "Refrigeração", subtitulo: "Equipamentos de frio, planos e vencimentos da manutenção preventiva." },
+    "/frota/implementos": { titulo: "Implementos", subtitulo: "Baús, carrocerias e semirreboques presos a cada caminhão." },
     "/frota/cadastros": { titulo: "Motoristas e centros", subtitulo: "Motoristas e centros de custo: quem dirige a frota e a que área cada gasto pertence." },
     "/frota/configuracoes": { titulo: "Gestão da frota", subtitulo: "Motivos de troca, grupos de usuários, papéis e histórico de acessos." },
     "/frota/painel": { titulo: "Painel da frota", subtitulo: "Alertas, checklists e uso dos veículos." },
