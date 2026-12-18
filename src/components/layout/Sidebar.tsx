@@ -19,6 +19,7 @@ import {
     TriangleAlert,
     FileText,
     ClipboardCheck,
+    CircleDot,
     Container,
     Snowflake,
     LogOut,
@@ -192,6 +193,15 @@ import {
                     to="/frota/refrigeracao"
                     icon={<Snowflake size={19} />}
                     label="Refrigeração"
+                    aoNavegar={aoFechar}
+                  />
+                )}
+
+                {perfil === "frota" && (
+                  <SidebarItem
+                    to="/frota/pneus"
+                    icon={<CircleDot size={19} />}
+                    label="Pneus"
                     aoNavegar={aoFechar}
                   />
                 )}

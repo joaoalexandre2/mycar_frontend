@@ -27,6 +27,7 @@ import { Relatorios } from "../pages/Frota/Relatorios";
 import { ModelosDeChecklist } from "../pages/Frota/ModelosDeChecklist";
 import { Implementos } from "../pages/Frota/Implementos";
 import { Ocorrencias } from "../pages/Frota/Ocorrencias";
+import { Pneus } from "../pages/Frota/Pneus";
 import { Refrigeracao } from "../pages/Frota/Refrigeracao";
 import { QrVeiculoPagina } from "../pages/Frota/QrVeiculoPagina";
 import { Configuracoes } from "../pages/Configuracoes/Configuracoes";
@@ -121,6 +122,10 @@ export default function RotasConta() {
         <Route
           path="/frota/refrigeracao"
           element={<Refrigeracao />}
+        />
+        <Route
+          path="/frota/pneus"
+          element={<Pneus />}
         />
         <Route
           path="/frota/implementos"
