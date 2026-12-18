@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import {
   Camera,
   Car,
+  ClipboardList,
   CircleDollarSign,
   FileText,
   Fuel,
@@ -32,6 +33,8 @@ export interface AcoesDoVeiculo {
   corrigirKm?: () => void;
   /** Só na frota (administrador e gestor): abre o QR Code do veículo para imprimir. */
   qrCode?: () => void;
+  /** Só na frota (administrador e gestor): motorista atual, inventário e manual de revisões. */
+  ficha?: () => void;
 }
 
 function Botao({
@@ -325,6 +328,12 @@ export function CartaoVeiculo({
           </p>
         )}
 
+        {veiculo.motorista && (
+          <p className="text-xs text-gray-600">
+            Motorista atual <span className="font-semibold text-gray-900">{veiculo.motorista}</span>
+          </p>
+        )}
+
         {veiculo.possivelIsencaoIpva && (
           <p className="text-xs text-(--tom-warning-texto)">
             Carro com 15 a 20 anos: alguns estados isentam o IPVA. Confira na Sefaz.
@@ -346,6 +355,11 @@ export function CartaoVeiculo({
             <Botao titulo="Abastecimentos e consumo" aoClicar={acoes.abastecimentos}>
               <Fuel size={16} />
             </Botao>
+            {acoes.ficha && (
+              <Botao titulo="Ficha: motorista, inventário e manual" aoClicar={acoes.ficha}>
+                <ClipboardList size={16} />
+              </Botao>
+            )}
             {acoes.qrCode && (
               <Botao titulo="QR Code do veículo" aoClicar={acoes.qrCode}>
                 <QrCode size={16} />

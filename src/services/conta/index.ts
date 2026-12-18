@@ -8,3 +8,4 @@ export * from "./servicos";
 export * from "./despesas";
 export * from "./pecas";
 export * from "./fichaTecnica";
+export * from "./fichaVeiculo";
