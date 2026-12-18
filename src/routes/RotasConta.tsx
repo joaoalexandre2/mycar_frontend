@@ -25,7 +25,9 @@ import { Multas } from "../pages/Frota/Multas";
 import { Financeiro as FinanceiroDaFrota } from "../pages/Frota/Financeiro";
 import { Relatorios } from "../pages/Frota/Relatorios";
 import { ModelosDeChecklist } from "../pages/Frota/ModelosDeChecklist";
+import { Implementos } from "../pages/Frota/Implementos";
 import { Ocorrencias } from "../pages/Frota/Ocorrencias";
+import { Refrigeracao } from "../pages/Frota/Refrigeracao";
 import { QrVeiculoPagina } from "../pages/Frota/QrVeiculoPagina";
 import { Configuracoes } from "../pages/Configuracoes/Configuracoes";
 import { Sugestoes } from "../pages/Sugestoes/Sugestoes";
@@ -113,6 +115,16 @@ export default function RotasConta() {
         <Route
           path="/frota/ocorrencias"
           element={<Ocorrencias />}
+        />
+
+        {/* Refrigeração e implementos: toda a frota consulta; cadastrar é da gestão (a tela esconde, a API barra). */}
+        <Route
+          path="/frota/refrigeracao"
+          element={<Refrigeracao />}
+        />
+        <Route
+          path="/frota/implementos"
+          element={<Implementos />}
         />
 
         {/* Motoristas e centros de custo: exige o menu de cadastros. */}
