@@ -147,6 +147,8 @@ export interface EquipamentoPayload {
   /** Só na edição: o cadastro novo nasce como "disponível". */
   situacao?: SituacaoDoEquipamento;
   horimetro: number | null;
+  /** Troca de motor ou do horímetro: aceita um valor menor que o atual. */
+  horimetroZerado?: boolean;
   refrigerante: string | null;
   capacidadeBtu: number | null;
   tensaoV: number | null;

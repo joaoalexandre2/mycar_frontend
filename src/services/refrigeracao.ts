@@ -248,6 +248,7 @@ function corpoDoEquipamento(p: EquipamentoPayload) {
     garantia_ate: p.garantiaAte,
     ...(p.situacao ? { situacao: p.situacao } : {}),
     horimetro: p.horimetro,
+    ...(p.horimetroZerado ? { horimetro_zerado: true } : {}),
     refrigerante: p.refrigerante,
     capacidade_btu: p.capacidadeBtu,
     tensao_v: p.tensaoV,
