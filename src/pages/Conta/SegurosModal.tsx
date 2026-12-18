@@ -241,8 +241,8 @@ export function SegurosModal({
             </>
           ) : (
             <p className="mt-2 text-xs text-gray-500">
-              {tipoDe(veiculo.tipoVeiculo) === "caminhao"
-                ? "Não há referência de mercado para caminhões. Cadastre as propostas que receber e compare uma com a outra."
+              {tipoDe(veiculo.tipoVeiculo) === "caminhao" || tipoDe(veiculo.tipoVeiculo) === "utilitario"
+                ? "Não há referência de mercado para caminhões e utilitários. Cadastre as propostas que receber e compare uma com a outra."
                 : "Para ver a referência, cadastre o veículo com a tabela FIPE: ela parte do valor do veículo."}
             </p>
           )}

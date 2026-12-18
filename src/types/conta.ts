@@ -14,7 +14,7 @@ export interface FotoModelo {
 /** Veículo de uma conta (perfis pessoa e frota). */
 export interface VeiculoConta {
   id: number;
-  /** Carro, moto ou caminhão: define a tabela da FIPE e o que o app estima. */
+  /** Carro, moto, caminhão ou utilitário: define a tabela da FIPE e o que o app estima. */
   tipoVeiculo: TipoVeiculo;
   apelido: string | null;
   placa: string;

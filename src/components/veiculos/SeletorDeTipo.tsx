@@ -2,7 +2,7 @@ import { TIPOS_DE_VEICULO } from "../../utils/tipoVeiculo";
 import type { TipoVeiculo } from "../../types/veiculo";
 
 /**
- * Escolha entre carro, moto e caminhão. Define a tabela da FIPE que o seletor
+ * Escolha entre carro, moto, caminhão e utilitário. Define a tabela da FIPE que o seletor
  * abaixo consulta: trocar o tipo limpa a escolha da FIPE (os códigos de um tipo
  * não servem para outro).
  */
@@ -17,7 +17,7 @@ export function SeletorDeTipo({
     <fieldset>
       <legend className="mb-1.5 text-xs font-medium text-gray-700">Tipo do veículo</legend>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {TIPOS_DE_VEICULO.map((tipo) => (
           <label
             key={tipo.valor}
